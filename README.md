@@ -6,6 +6,8 @@
 
 Built in one day at SpeedHacks (a16z speedrun × SF Tech Week, 2026-10-11). **[See the pitch page →](https://claude.ai/artifact/1TTpQgPuEfPM9jMQGxiAqn)**
 
+[![The Handy pitch page: "Send a photo. Handy makes the calls." beside a replay of the live quote call, with the $180–$250 price, the waived $89 visit fee and the Tue Oct 13 opening pulled from it](docs/screenshots/0-pitch-page.jpg)](https://claude.ai/artifact/1TTpQgPuEfPM9jMQGxiAqn)
+
 ## Verified live on 2026-10-11
 
 One run through the web UI (`public/index.html`) with every mock flag off:
@@ -138,6 +140,7 @@ API: `POST /api/requests` → `POST /api/requests/:id/outreach` → poll `GET /a
 | `sparta/` | Sparta Worlds deposit-settlement agent and evidence |
 | `prototypes/dial-contract/` | Live Dial contract experiment |
 | `docs/`, `eng-design/`, `PRD.md` | Spec, engineering designs, product requirements; [`docs/real-world-plan.md`](docs/real-world-plan.md) is the path from demo to real providers and users |
+| `site/` | Source of the [pitch page](https://claude.ai/artifact/1TTpQgPuEfPM9jMQGxiAqn), published as a Claude artifact |
 | `CLAUDE.md` | Shared conventions for every teammate's coding agent |
 
 ## Market and path forward

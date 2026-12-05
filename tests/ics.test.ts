@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildIcs, isSpecificSlot, parseSlot, parseSlotStart } from "../lib/ics";
 
 const sunday = new Date("2026-10-11T12:00:00"); // demo day is a Sunday
@@ -62,7 +62,12 @@ describe("parseSlotStart", () => {
 });
 
 describe("buildIcs", () => {
+  afterEach(() => vi.useRealTimers());
+
   it("emits a VEVENT with escaped fields", () => {
+    // buildIcs resolves "Tue" against the real clock; pin it to demo day so the expected date holds.
+    vi.useFakeTimers();
+    vi.setSystemTime(sunday);
     const ics = buildIcs({ uid: "r1@handy", slot: "Tue 9–11am", summary: "Fix, sink", location: "124 Maple", description: "x" });
     expect(ics).toContain("BEGIN:VEVENT");
     expect(ics).toContain("SUMMARY:Fix\\, sink");

@@ -1,0 +1,869 @@
+<title>Handy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&family=Atkinson+Hyperlegible+Next:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: the phone call is the spectacle. A deep-green hero whose whole background is the call's voice,
+   then the product's own chat thread pinned while the story scrolls, a kinetic "108 → 0" scene, and
+   three proofs that move. Type is Atkinson Hyperlegible, Look B's face, chosen for non-technical people. */
+:root{
+  --paper:#F3F0E8; --card:#FFFFFF; --bubble:#ECE7DC; --line:#DFD8C9;
+  --ink:#1B2A22; --ink2:#4C5850; --ink3:#69736C;
+  --green:#24533F; --on-green:#FFFFFF; --green-tint:#E1EBE4;
+  --amber:#9A6412; --amber-tint:#FBF0DB;
+  /* Hero, kinetic scene and outro share one deliberate look in both themes */
+  --hero:#163A2C; --hero-2:#1E4938; --hero-line:#2E5C49; --hero-ink:#F4F0E6; --hero-dim:#B4C8BC;
+  --spark:#F2B84B; --on-spark:#1F1606;
+  --display:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --body:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Atkinson Hyperlegible Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --shadow:0 18px 50px rgba(20,40,30,.16),0 2px 6px rgba(20,40,30,.08);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F1612; --card:#18211C; --bubble:#222C26; --line:#2B3731;
+  --ink:#E8EEE9; --ink2:#ADB9B1; --ink3:#8A978F;
+  --green:#8BCBA7; --on-green:#0C1912; --green-tint:#1C3226;
+  --amber:#E5B566; --amber-tint:#33281A;
+  --hero:#102C21; --hero-2:#163B2D; --hero-line:#25503F;
+  --shadow:0 18px 50px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.35); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0F1612; --card:#18211C; --bubble:#222C26; --line:#2B3731;
+  --ink:#E8EEE9; --ink2:#ADB9B1; --ink3:#8A978F;
+  --green:#8BCBA7; --on-green:#0C1912; --green-tint:#1C3226;
+  --amber:#E5B566; --amber-tint:#33281A;
+  --hero:#102C21; --hero-2:#163B2D; --hero-line:#25503F;
+  --shadow:0 18px 50px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.35); color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.pad{padding-inline:24px}
+.wrap{max-width:1180px;margin-inline:auto}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+p{margin:0}
+a{color:inherit}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+:focus-visible{outline:3px solid var(--spark);outline-offset:3px;border-radius:8px}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- Nav ---------- */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--hero) 84%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--hero-ink);border-bottom:1px solid var(--hero-line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:-.02em;text-decoration:none}
+.brand b{width:32px;height:32px;border-radius:50%;background:var(--hero-ink);color:var(--hero);display:grid;place-items:center}
+.nav nav{display:flex;gap:22px;align-items:center;font-size:15px}
+.nav nav a{text-decoration:none;color:var(--hero-dim)}
+.nav nav a:hover{color:var(--hero-ink)}
+.nav .pill{display:inline-flex;align-items:center;gap:8px;border-radius:999px;font-weight:700;text-decoration:none;white-space:nowrap;background:var(--hero-ink);color:var(--hero);padding:9px 16px;font-size:15px}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;background:var(--hero);color:var(--hero-ink);overflow:hidden;isolation:isolate}
+.field{position:absolute;inset:0;width:100%;height:100%;z-index:-2;display:block}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:56px;align-items:center;padding-block:72px 88px}
+.hero .eyebrow{color:var(--spark)}
+.hero h1{margin-top:20px;font-size:clamp(50px,7.4vw,108px);line-height:.92;letter-spacing:-.045em;font-weight:800}
+.hero h1 .line{display:block;overflow:hidden;padding-bottom:.06em}
+.hero h1 .accent{color:var(--spark)}
+.hero .lead{margin-top:26px;font-size:21px;line-height:1.5;color:var(--hero-dim);max-width:33ch}
+.hero .ctas{margin-top:34px;display:flex;gap:14px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:700;font-size:16px;padding:14px 22px;border-radius:999px;border:2px solid transparent;cursor:pointer;display:inline-flex;align-items:center;gap:10px;text-decoration:none}
+.btn.primary{background:var(--spark);color:var(--on-spark)}
+.btn.line{border-color:var(--hero-line);color:var(--hero-ink)}
+.facts{margin-top:44px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;border-top:1px solid var(--hero-line);padding-top:22px}
+.facts b{display:block;font-family:var(--display);font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.facts span{display:block;margin-top:8px;font-size:14px;line-height:1.4;color:var(--hero-dim)}
+
+/* Live call card */
+.callcard{position:relative;background:color-mix(in srgb,var(--hero-2) 88%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid var(--hero-line);border-radius:28px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.callcard::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(420px circle at var(--gx,80%) var(--gy,-10%),rgba(255,255,255,.10),transparent 60%)}
+.cc-hd{display:flex;align-items:center;gap:14px}
+.cc-av{position:relative;width:48px;height:48px;border-radius:50%;background:var(--hero-ink);color:var(--hero);display:grid;place-items:center;flex:none;font-weight:800;font-family:var(--display);font-size:20px}
+.cc-av::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--spark);opacity:0;animation:halo 1.6s ease-out infinite}
+@keyframes halo{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+.cc-who{min-width:0;flex:1}
+.cc-who b{display:block;font-size:18px}
+.cc-who small{display:block;font-size:13.5px;color:var(--hero-dim)}
+.cc-time{font-family:var(--mono);font-size:22px;font-variant-numeric:tabular-nums}
+.cc-status{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;background:rgba(244,240,230,.1);color:var(--hero-ink);white-space:nowrap}
+.chip .dot{width:8px;height:8px;border-radius:50%;background:var(--spark)}
+.chip.ai .dot{background:var(--hero-ink)}
+.cc-src{font-family:var(--mono);font-size:12px;color:var(--hero-dim)}
+.wave{display:block;width:100%;height:84px;margin-top:14px}
+.caption{margin-top:12px;min-height:92px;border-top:1px solid var(--hero-line);padding-top:14px}
+.caption small{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--hero-dim)}
+.caption p{margin-top:6px;font-size:18px;line-height:1.45}
+.caption .w{transition:opacity .15s ease}
+.facts-out{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;min-height:36px}
+.fact{display:inline-flex;align-items:center;gap:8px;border-radius:12px;padding:8px 12px;background:var(--spark);color:var(--on-spark);font-weight:800;font-size:14px;white-space:nowrap}
+.fact.soft{background:rgba(244,240,230,.12);color:var(--hero-ink)}
+.cc-listen{margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.listen{font:inherit;font-weight:800;font-size:14px;display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:9px 14px;border:1.5px solid var(--spark);background:transparent;color:var(--spark);cursor:pointer}
+.listen[aria-pressed="true"]{background:var(--spark);color:var(--on-spark)}
+.cc-listen small{flex:1;min-width:180px;font-size:12px;line-height:1.4;color:var(--hero-dim)}
+.cc-foot{margin-top:12px;font-size:12.5px;color:var(--hero-dim)}
+
+/* ---------- Ticker ---------- */
+.ticker{background:var(--spark);color:var(--on-spark);overflow:hidden;border-block:1px solid rgba(0,0,0,.08)}
+.ticker .track{display:flex;width:max-content;animation:tick 38s linear infinite}
+.ticker.js .track{animation:none}
+.ticker:not(.js):hover .track{animation-play-state:paused}
+.ticker span{display:inline-flex;align-items:center;gap:14px;padding:14px 22px;font-weight:800;font-size:16px;white-space:nowrap}
+.ticker span::after{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.5}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* ---------- Sections ---------- */
+section.band{padding-block:110px}
+.sec-hd{max-width:760px;margin-bottom:56px}
+.sec-hd .eyebrow{color:var(--green)}
+.sec-hd h2{margin-top:14px;font-size:clamp(36px,4.8vw,64px);line-height:1;letter-spacing:-.035em;font-weight:800}
+.sec-hd p{margin-top:18px;font-size:19px;color:var(--ink2);max-width:58ch}
+
+/* Story: sticky phone + steps */
+.story{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:72px;align-items:start}
+.story-visual{position:sticky;top:calc(env(safe-area-inset-top,0px) + 96px)}
+.phone{width:min(100%,400px);margin-inline:auto;background:var(--card);border:1px solid var(--line);border-radius:36px;box-shadow:var(--shadow);overflow:hidden}
+.ph-hd{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.ph-hd .av{width:32px;height:32px;border-radius:50%;background:var(--green);color:var(--on-green);display:grid;place-items:center;flex:none}
+.ph-hd b{display:block;font-size:15px}.ph-hd small{display:block;font-size:12.5px;color:var(--ink3)}
+.ph-hd .live{margin-left:auto}
+.live{font-size:12px;font-weight:700;color:var(--green);background:var(--green-tint);border-radius:999px;padding:4px 10px;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+.live::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.ph-body{height:560px;overflow:hidden;position:relative}
+.thread{position:absolute;inset:auto 0 0 0;display:flex;flex-direction:column;gap:10px;padding:16px;font-size:14.5px;line-height:1.45;will-change:transform}
+.thread.top{inset:0 0 auto 0}
+.b{max-width:86%;padding:10px 14px;border-radius:18px;background:var(--bubble)}
+.b.me{align-self:flex-end;background:var(--green);color:var(--on-green);border-bottom-right-radius:6px}
+.b.h{border-bottom-left-radius:6px}
+.b .by{margin-top:5px;font-family:var(--mono);font-size:11px;color:var(--ink3)}
+.b.me .by{color:inherit;opacity:.75}
+.mini{margin-top:8px;display:grid;gap:6px}
+.mini div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;font-size:13px}
+.mini .bar{grid-column:1/-1;height:6px;border-radius:4px;background:var(--line);overflow:hidden}
+.mini .bar i{display:block;height:100%;background:var(--green);transform-origin:left}
+.mini .bar i.bad{background:var(--amber)}
+.callrow{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:16px;padding:10px 12px;background:var(--card)}
+.callrow .ic{width:30px;height:30px;border-radius:50%;background:var(--green-tint);color:var(--green);display:grid;place-items:center;flex:none}
+.callrow .ic svg{width:15px;height:15px}
+.callrow .w{min-width:0;flex:1}
+.callrow b{display:block;font-size:13.5px}.callrow small{display:block;font-size:12px;color:var(--ink3)}
+.callrow canvas{display:block;width:100%;height:22px;margin-top:4px}
+.callrow .t{font-family:var(--mono);font-size:14px;text-align:right}
+.callrow .s{display:block;font-size:11.5px;font-weight:700;color:var(--green);text-align:right}
+.price{border:1.5px solid var(--green);border-radius:18px;padding:14px;background:var(--card)}
+.price b.big{display:block;font-family:var(--mono);font-size:26px;letter-spacing:-.02em}
+.price small{display:block;font-size:12.5px;color:var(--ink2)}
+.price .ok{margin-top:8px;font-size:12.5px;font-weight:700;color:var(--green)}
+.booked{display:flex;gap:12px;align-items:center;border-radius:18px;padding:14px;background:var(--green-tint)}
+.cal{width:52px;border-radius:10px;overflow:hidden;background:var(--card);border:1px solid var(--line);text-align:center;flex:none}
+.cal i{display:block;font-style:normal;background:var(--green);color:var(--on-green);font-size:11px;font-weight:800;padding:2px 0;letter-spacing:.08em}
+.cal b{display:block;font-family:var(--display);font-size:22px;line-height:1.3}
+.booked strong{display:block;font-size:15px}.booked span{font-size:12.5px;color:var(--ink2)}
+.steps{position:relative;display:flex;flex-direction:column}
+.rail{position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--line)}
+.rail i{position:absolute;inset:0 0 auto 0;height:100%;border-radius:2px;background:var(--green);transform-origin:top}
+.step{min-height:62vh;padding:0 0 0 36px;display:flex;flex-direction:column;justify-content:center;transition:opacity .4s ease}
+.step:first-child{min-height:44vh;justify-content:flex-start;padding-top:10px}
+.step .k{font-family:var(--mono);font-size:13px;letter-spacing:.08em;color:var(--green)}
+.step h3{margin-top:10px;font-size:clamp(26px,2.8vw,38px);line-height:1.08;letter-spacing:-.025em;font-weight:800}
+.step p{margin-top:12px;font-size:18px;color:var(--ink2);max-width:46ch}
+.step .who{margin-top:14px;display:inline-flex;gap:8px;align-items:center;font-size:13px;font-weight:700;color:var(--ink2)}
+.step .who i{width:8px;height:8px;border-radius:50%;background:var(--green);font-style:normal}
+.steps.js .step:not(.on){opacity:.42}
+
+/* Kinetic: 108 → 0 */
+.kinetic{position:relative;overflow:hidden;isolation:isolate;border-top:1px solid var(--line);transition:color .5s ease}
+.k-bg{position:absolute;inset:0;z-index:-1;background:var(--hero);opacity:0}
+.k-in{padding-block:110px;display:grid;gap:34px}
+/* Desktop pins this scene, so it fills the screen while pinned */
+@media (min-width:981px){.k-in{min-height:100vh;align-content:center;padding-block:96px}}
+.kinetic .eyebrow{color:var(--green);transition:color .5s ease}
+.k-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:end}
+.k-num{position:relative;display:inline-block;font-family:var(--display);font-weight:800;font-size:clamp(92px,15vw,230px);line-height:.85;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.k-num small{font-size:.24em;letter-spacing:-.01em;margin-left:.12em}
+.k-strike{position:absolute;left:-3%;right:-3%;top:50%;height:.07em;border-radius:.04em;background:var(--amber);transform-origin:left}
+.k-to .k-num{color:var(--green);transition:color .5s ease}
+.k-cap{margin-top:16px;font-size:19px;max-width:30ch;color:var(--ink2);transition:color .5s ease}
+.kinetic.dark{color:var(--hero-ink)}
+.kinetic.dark .eyebrow{color:var(--spark)}
+.kinetic.dark .k-cap{color:var(--hero-dim)}
+.kinetic.dark .k-to .k-num{color:var(--spark)}
+.kinetic.dark .k-strike{background:var(--spark)}
+
+/* Race */
+.race{display:grid;gap:30px}
+.lane{display:grid;grid-template-columns:200px minmax(0,1fr) 150px;gap:20px;align-items:center}
+.lane .name b{display:block;font-size:19px}.lane .name span{display:block;font-size:14px;color:var(--ink2)}
+.road{position:relative;height:58px;border-radius:14px;background:var(--bubble);overflow:hidden}
+.road .fill{position:absolute;inset:0 auto 0 0;width:100%;border-radius:14px;display:flex;overflow:hidden}
+.road .seg{height:100%;display:flex;align-items:center;padding-inline:12px;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;min-width:0;border-right:2px solid var(--paper)}
+.road .seg:last-child{border-right:0}
+.seg.h{background:var(--green);color:var(--on-green)}
+.seg.y{background:var(--amber-tint);color:var(--amber)}
+.seg.s{background:var(--line);color:var(--ink2)}
+.seg.s:nth-child(2n){background:color-mix(in srgb,var(--line) 60%,var(--bubble))}
+.lane .clock{font-family:var(--mono);font-size:30px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;line-height:1}
+.lane .clock small{display:block;font-size:12.5px;font-weight:400;color:var(--ink3);margin-top:6px}
+.key{display:none}
+.key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.key i.h{background:var(--green)}.key i.y{background:var(--amber-tint);outline:1px solid var(--amber)}
+.fine{margin-top:26px;font-size:14px;color:var(--ink3);max-width:86ch}
+
+/* Duel */
+.duel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.pro{position:relative;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px;overflow:hidden}
+.pro.skip{background:transparent}
+.pro-hd{display:flex;align-items:center;gap:14px}
+.pro-hd .ph{position:relative;width:46px;height:46px;border-radius:50%;background:var(--green-tint);color:var(--green);display:grid;place-items:center;flex:none}
+.pro.skip .ph{background:var(--amber-tint);color:var(--amber)}
+.pro-hd h3{font-size:24px;letter-spacing:-.015em}
+.verdict{margin-left:auto;font-size:13px;font-weight:800;border-radius:999px;padding:5px 12px;white-space:nowrap}
+.verdict.call{background:var(--green-tint);color:var(--green)}
+.verdict.skip{background:var(--amber-tint);color:var(--amber)}
+.metric{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;margin-top:20px;font-size:16px}
+.metric .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:600}
+.metric .bar{grid-column:1/-1;height:10px;border-radius:6px;background:var(--bubble);overflow:hidden}
+.metric .bar i{display:block;height:100%;width:var(--p);background:var(--green);border-radius:6px;transform-origin:left}
+.pro.skip .metric .bar i{background:var(--amber)}
+.stamp{display:inline-block;margin-top:22px;transform:rotate(-4deg);border:3px solid var(--amber);color:var(--amber);border-radius:10px;padding:4px 12px;font-family:var(--mono);font-weight:600;font-size:15px;letter-spacing:.12em}
+.stamp.ok{border-color:var(--green);color:var(--green)}
+.score{margin-top:24px;padding-top:18px;border-top:1px solid var(--line);display:flex;align-items:baseline;justify-content:space-between;color:var(--ink2);font-size:15px}
+.score b{font-family:var(--display);font-size:56px;font-weight:800;letter-spacing:-.03em;color:var(--ink);line-height:1;font-variant-numeric:tabular-nums}
+
+/* Rules */
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;list-style:none;margin:0;padding:0}
+.rules li{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;transition:transform .25s ease,box-shadow .25s ease}
+.rules li:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.rules .ico{width:44px;height:44px;border-radius:14px;background:var(--green-tint);color:var(--green);display:grid;place-items:center}
+.rules b{display:block;margin-top:16px;font-size:19px}
+.rules span{display:block;margin-top:6px;color:var(--ink2);font-size:15.5px}
+
+/* Screens */
+.fan{position:relative;height:640px;display:flex;justify-content:center;align-items:flex-start;perspective:1400px}
+.shot{position:absolute;top:0;width:min(31%,330px);margin:0;transform-style:preserve-3d}
+.shot img{display:block;width:100%;height:auto;border-radius:22px;border:1px solid var(--line);box-shadow:var(--shadow);background:var(--card)}
+.shot figcaption{margin-top:14px;font-size:15px;color:var(--ink2)}
+.shot figcaption b{display:block;color:var(--ink);font-size:16.5px}
+/* The fanned layout is desktop-only; phones and tablets stack the cards (see the 980px query). */
+@media (min-width:981px){
+  .fan:not(.js) .shot.a{transform:translateX(-108%) rotate(-3deg)}
+  .fan:not(.js) .shot.b{transform:translateY(24px)}
+  .fan:not(.js) .shot.c{transform:translateX(108%) rotate(3deg)}
+}
+
+/* Built with */
+.stack{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.tool{border:1px solid var(--line);border-radius:20px;padding:20px;background:var(--card);transition:transform .25s ease,border-color .25s ease}
+.tool:hover{transform:translateY(-4px);border-color:var(--green)}
+.tool b{display:block;font-family:var(--display);font-size:20px}
+.tool span{display:block;margin-top:6px;font-size:14.5px;color:var(--ink2)}
+.tool small{display:block;margin-top:12px;font-family:var(--mono);font-size:12px;color:var(--green)}
+
+/* Outro */
+.outro{background:var(--hero);color:var(--hero-ink);position:relative;overflow:hidden;isolation:isolate}
+.outro .wrap{padding-block:120px;display:grid;gap:28px;justify-items:start}
+.outro h2{font-size:clamp(44px,7vw,100px);line-height:.95;letter-spacing:-.045em;font-weight:800;max-width:14ch}
+.outro h2 span{color:var(--spark)}
+.outro p{color:var(--hero-dim);font-size:18px;max-width:62ch}
+.rings{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.rings i{position:absolute;left:85%;top:60%;width:240px;height:240px;margin:-120px 0 0 -120px;border-radius:50%;border:1.5px solid var(--hero-line);animation:ring 6s cubic-bezier(.2,.6,.3,1) infinite}
+.rings i:nth-child(2){animation-delay:1.5s}.rings i:nth-child(3){animation-delay:3s}.rings i:nth-child(4){animation-delay:4.5s}
+@keyframes ring{0%{transform:scale(.6);opacity:.9}100%{transform:scale(5.2);opacity:0}}
+footer{background:var(--hero);color:var(--hero-dim);border-top:1px solid var(--hero-line);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-block:26px}
+
+/* ---------- Responsive ---------- */
+@media (max-width:980px){
+  .hero .wrap{grid-template-columns:minmax(0,1fr);gap:48px;padding-block:48px 64px}
+  .story{grid-template-columns:minmax(0,1fr);gap:40px}
+  .story-visual{position:relative;top:0}
+  .step,.step:first-child{min-height:0;padding-block:18px}
+  .steps.js .step:not(.on){opacity:1}
+  .ph-body{height:auto}.thread{position:relative}
+  .k-row{grid-template-columns:minmax(0,1fr);gap:40px}
+  .lane{grid-template-columns:minmax(0,1fr) auto}
+  .lane .road{grid-column:1/-1;grid-row:2}
+  .duel{grid-template-columns:minmax(0,1fr)}
+  .rules{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stack{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fan{height:auto;flex-direction:column;align-items:center;gap:36px;perspective:none}
+  .shot{position:relative;width:min(100%,380px);transform:none}
+  .nav nav a:not(.pill){display:none}
+}
+@media (max-width:560px){
+  .pad{padding-inline:16px}
+  body{font-size:16px}
+  .facts{grid-template-columns:minmax(0,1fr);gap:16px}
+  .rules,.stack{grid-template-columns:minmax(0,1fr)}
+  .road .seg{font-size:0;padding:0}
+  .lane .key{display:block;grid-column:1/-1;margin-top:-8px;font-size:13.5px;line-height:1.6;color:var(--ink2)}
+  section.band,.k-in{padding-block:72px}
+  .hero .lead{font-size:18px}
+  .caption p{font-size:16px}
+  .k-cap{font-size:17px}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .rings,.field{display:none}
+}
+</style>
+
+<header class="nav pad">
+  <div class="wrap">
+    <a class="brand" href="#top"><b><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/></svg></b>handy</a>
+    <nav aria-label="Sections"><a href="#story">How it works</a><a href="#clock">Time</a><a href="#rank">Who gets called</a><a class="pill" href="https://github.com/alvinwang922/handy">GitHub</a></nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero pad" aria-labelledby="h1">
+    <canvas class="field" data-field aria-hidden="true"></canvas>
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">Home repairs, handled by phone</p>
+        <h1 id="h1"><span class="line">Send a photo.</span><span class="line accent">Handy makes</span><span class="line accent">the calls.</span></h1>
+        <p class="lead">Handy works out what’s wrong, picks pros with a proven track record, calls them for prices, and books the one you approve.</p>
+        <div class="ctas">
+          <a class="btn primary" href="#story">See a real run <svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg></a>
+          <a class="btn line" href="https://github.com/alvinwang922/handy">Read the code</a>
+        </div>
+        <div class="facts">
+          <div><b data-count="7:12">7:12</b><span>report to a confirmed booking, measured on a live run</span></div>
+          <div><b data-count="5">5</b><span>taps from you: send, open the price, pick a time, tick, approve</span></div>
+          <div><b data-count="2">2</b><span>real phone calls, made by an AI that says it’s an AI</span></div>
+        </div>
+      </div>
+
+      <div class="callcard" aria-label="The live quote call, replayed">
+        <div class="cc-hd">
+          <span class="cc-av" aria-hidden="true">B</span>
+          <div class="cc-who"><b>Bay Area Rooter</b><small>Quote call placed by Handy · Dial</small></div>
+          <span class="cc-time" data-cc-time>2:41</span>
+        </div>
+        <div class="cc-status">
+          <span class="chip" data-cc-chip><span class="dot"></span><span data-cc-state>Plumber speaking</span></span>
+          <span class="cc-src">Oct 11 · 6:01 pm</span>
+        </div>
+        <canvas class="wave" data-wave aria-hidden="true"></canvas>
+        <div class="caption" aria-live="off">
+          <small data-cc-speaker>Bay Area Rooter</small>
+          <p data-cc-text>Earliest openings: Tuesday, October 13, 9 to 11 AM, or Wednesday, October 14, 1 to 3 PM.</p>
+        </div>
+        <div class="facts-out" data-cc-facts>
+          <span class="fact">$180–$250</span><span class="fact soft">$89 visit fee waived</span><span class="fact soft">Tue Oct 13 · 9–11 am</span>
+        </div>
+        <div class="cc-listen" data-listen-wrap hidden>
+          <button type="button" class="listen" data-listen aria-pressed="false"><svg class="i" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span data-listen-label>Listen to the call</span></button>
+          <small>Read aloud by your browser’s built-in voices from the condensed transcript. Not the original recording.</small>
+        </div>
+        <p class="cc-foot">Condensed from the real call’s transcript. The plumber is our fictional AI receptionist; no real business was called.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true"><div class="track">
+    <span>Report received</span><span>Leaking drain trap · plumber · 55% sure</span><span>Keewano ranked 2 verified plumbers</span><span>Calling Bay Area Rooter</span><span>Skipped Mission Pipe Pros</span><span>Got a price: $180–$250</span><span>You approved</span><span>Booking call</span><span>Booked Tue Oct 13 · 9–11 am</span>
+    <span>Report received</span><span>Leaking drain trap · plumber · 55% sure</span><span>Keewano ranked 2 verified plumbers</span><span>Calling Bay Area Rooter</span><span>Skipped Mission Pipe Pros</span><span>Got a price: $180–$250</span><span>You approved</span><span>Booking call</span><span>Booked Tue Oct 13 · 9–11 am</span>
+  </div></div>
+
+  <section class="band pad" id="story" aria-labelledby="story-h">
+    <div class="wrap">
+      <div class="sec-hd">
+        <p class="eyebrow">How it works · one live run, Oct 11, 2026</p>
+        <h2 id="story-h">Six steps. You do two of them.</h2>
+        <p>Scroll through the October 11 live run. The thread on the left is what you see in the app; the steps on the right are what happens behind it.</p>
+      </div>
+      <div class="story">
+        <div class="story-visual">
+          <div class="phone" aria-label="The Handy app thread for this run">
+            <div class="ph-hd"><span class="av"><svg class="i" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/></svg></span><div><b>Handy</b><small>Maple House · bathroom sink</small></div><span class="live">Live</span></div>
+            <div class="ph-body"><div class="thread" data-thread>
+              <div class="b me" data-at="1">Water drips from the drain pipe under the bathroom sink every time the faucet runs, and the cabinet floor stays wet.<div class="by">You · 6:01 pm</div></div>
+              <div class="b h" data-at="2">Looks like a <b>leaking drain trap</b>, probably a loose slip nut or worn washer. A plumber should take this. I’m 55% sure.<div class="by">Claude · 6:01 pm</div></div>
+              <div class="b h" data-at="3">Calling the most reliable plumber first.
+                <div class="mini"><div><span>Bay Area Rooter</span><span class="mono">96</span><span class="bar"><i style="width:96%"></i></span></div><div><span>Mission Pipe Pros · skipped</span><span class="mono">64</span><span class="bar"><i class="bad" style="width:64%"></i></span></div></div>
+                <div class="by">Keewano · 6:01 pm</div></div>
+              <div class="callrow" data-at="4"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></span><div class="w"><b>Bay Area Rooter</b><small>Quote call · Dial</small><canvas data-miniwave aria-hidden="true"></canvas></div><div><span class="t" data-scrub-time>3:00</span><span class="s" data-scrub-state>Got a price</span></div></div>
+              <div class="price" data-at="5"><small>Bay Area Rooter</small><b class="big">$180–$250</b><small>$89 visit fee waived if hired · 90-day guarantee · Tue, Oct 13 · 9–11 am</small><div class="ok">✓ You approved this one</div></div>
+              <div class="b me" data-at="5">Yes, approve and book Bay Area Rooter for $180–$250<div class="by">You · 6:06 pm</div></div>
+              <div class="callrow" data-at="6"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M3 4h18v18H3zM16 2v4M8 2v4M3 10h18"/></svg></span><div class="w"><b>Bay Area Rooter</b><small>Booking call · Dial</small></div><div><span class="t">1:49</span><span class="s">Confirmed</span></div></div>
+              <div class="booked" data-at="6"><span class="cal"><i>OCT</i><b>13</b></span><div><strong>Booked: Tue · 9–11 am</strong><span>Confirmed on a live call. On your calendar.</span></div></div>
+            </div></div>
+          </div>
+        </div>
+        <div class="steps" data-steps>
+          <div class="rail" aria-hidden="true"><i data-rail></i></div>
+          <article class="step on" data-step="1"><span class="k">01 · You</span><h3>Tell Handy what’s wrong</h3><p>A photo or a sentence. In the live run: a bathroom-sink drain that drips whenever the faucet runs.</p><span class="who"><i></i>Your part</span></article>
+          <article class="step" data-step="2"><span class="k">02 · Claude</span><h3>It works out the job</h3><p>Leaking drain trap, a plumber’s job, 55% sure. Gas, fire, sparks or flooding stop everything and tell you to get safe instead.</p></article>
+          <article class="step" data-step="3"><span class="k">03 · Keewano</span><h3>It picks who to call</h3><p>Plumbers are ranked by calls answered, visits on time and bills against quotes. Bay Area Rooter scores 96 and gets the call. Mission Pipe Pros scores 64 and doesn’t.</p></article>
+          <article class="step" data-step="4"><span class="k">04 · Dial</span><h3>An AI makes the call</h3><p>It says it’s an AI, describes the job, and asks for a price, fees and openings. It never books, commits, or gives your address. This call took 3 minutes.</p></article>
+          <article class="step" data-step="5"><span class="k">05 · You</span><h3>You approve one exact quote</h3><p>Claude reads the call and checks every number against the plumber’s own words: $180–$250, the $89 fee waived if hired. Pick a time, tick, approve.</p><span class="who"><i></i>Your part</span></article>
+          <article class="step" data-step="6"><span class="k">06 · Dial</span><h3>Handy books it</h3><p>A second call books Tuesday, October 13, 9–11 am, shares how to get in, and reads it back. 1 minute 49 seconds.</p></article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kinetic pad" id="phone-time" aria-labelledby="k-h" data-kinetic>
+    <div class="k-bg" data-kbg aria-hidden="true"></div>
+    <div class="wrap k-in">
+      <p class="eyebrow" id="k-h">Your time on the phone</p>
+      <div class="k-row">
+        <div class="k-from"><span class="k-num">108<small>min</small><i class="k-strike" data-kstrike></i></span><p class="k-cap">of research, calls and phone tag, doing it yourself (our estimate)</p></div>
+        <div class="k-to"><span class="k-num"><span data-knum>0</span><small>min</small></span><p class="k-cap">on the phone with Handy. It makes both calls; you send one message and tap five times.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band pad" id="clock" aria-labelledby="clock-h" style="border-top:1px solid var(--line)">
+    <div class="wrap">
+      <div class="sec-hd">
+        <p class="eyebrow">Time</p>
+        <h2 id="clock-h">Seven minutes, against an afternoon of phone tag</h2>
+        <p>Each lane is drawn to its own scale and fills as it plays. The first is measured. The second is our estimate of doing the same job yourself.</p>
+      </div>
+      <div class="race">
+        <div class="lane">
+          <div class="name"><b>With Handy</b><span>Measured, one live run</span></div>
+          <div class="road" role="img" aria-label="With Handy: 3 minutes 42 seconds to a price, 1 minute 36 seconds for you to approve, 1 minute 54 seconds of booking call, 7 minutes 12 seconds in all">
+            <div class="fill" data-fill>
+              <div class="seg h" style="width:51.4%">Calling for a price · 3:42</div>
+              <div class="seg y" style="width:22.2%">You decide · 1:36</div>
+              <div class="seg h" style="width:26.4%">Booking · 1:54</div>
+            </div>
+          </div>
+          <div class="clock" data-clock data-sec="432">7:12<small>min:sec</small></div>
+          <p class="key"><i class="h"></i>Calling for a price 3:42 · <i class="y"></i>You decide 1:36 · <i class="h"></i>Booking 1:54</p>
+        </div>
+        <div class="lane">
+          <div class="name"><b>By phone, yourself</b><span>Our estimate</span></div>
+          <div class="road" role="img" aria-label="By phone, estimated: 30 minutes research, 33 minutes on three calls, 30 minutes of phone tag, 15 minutes booking, 108 minutes in all">
+            <div class="fill" data-fill>
+              <div class="seg s" style="width:27.8%">Research · 30</div>
+              <div class="seg s" style="width:30.6%">3 calls · 33</div>
+              <div class="seg s" style="width:27.8%">Phone tag · 30</div>
+              <div class="seg s" style="width:13.8%">Booking · 15</div>
+            </div>
+          </div>
+          <div class="clock" data-clock data-min="108">108<small>minutes</small></div>
+          <p class="key">Research 30 · 3 calls 33 · Phone tag 30 · Booking 15 (minutes)</p>
+        </div>
+      </div>
+      <p class="fine">The estimate assumes 30 minutes of research, then for each of 3 providers 3 minutes to find the number, 8 on the call and 10 of phone tag, then 15 minutes to book. For scale: in Modernize’s 2021 home-improvement survey, 56% of respondents spent 1–5 hours researching before requesting a quote. Handy’s lane is one measured run with one provider; most of it is Handy on the phone, not you.</p>
+    </div>
+  </section>
+
+  <section class="band pad" id="rank" aria-labelledby="rank-h" style="border-top:1px solid var(--line)">
+    <div class="wrap">
+      <div class="sec-hd">
+        <p class="eyebrow">Keewano</p>
+        <h2 id="rank-h">A good rating doesn’t help if they never pick up</h2>
+        <p>Before any phone rings, Keewano scores each verified plumber from their call history. In the live run it called one and skipped the other.</p>
+      </div>
+      <div class="duel">
+        <article class="pro">
+          <div class="pro-hd"><span class="ph"><svg class="i" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></span><h3>Bay Area Rooter</h3><span class="verdict call">Called</span></div>
+          <div class="metric"><span>Answers calls</span><span class="v" data-num="92" data-suffix="%">92%</span><span class="bar"><i style="--p:92%"></i></span></div>
+          <div class="metric"><span>Arrives on time</span><span class="v" data-num="100" data-suffix="%">100%</span><span class="bar"><i style="--p:100%"></i></span></div>
+          <div class="metric"><span>Final bill over quote</span><span class="v" data-num="2" data-prefix="+" data-suffix="%">+2%</span><span class="bar"><i style="--p:2%"></i></span></div>
+          <span class="stamp ok" data-stamp>PICKS UP 92%</span>
+          <div class="score"><span>Keewano score · 26 past calls</span><b data-num="96">96</b></div>
+        </article>
+        <article class="pro skip">
+          <div class="pro-hd"><span class="ph" data-ringer><svg class="i" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></span><h3>Mission Pipe Pros</h3><span class="verdict skip">Skipped</span></div>
+          <div class="metric"><span>Answers calls</span><span class="v" data-num="59" data-suffix="%">59%</span><span class="bar"><i style="--p:59%"></i></span></div>
+          <div class="metric"><span>Arrives on time</span><span class="v" data-num="71" data-suffix="%">71%</span><span class="bar"><i style="--p:71%"></i></span></div>
+          <div class="metric"><span>Final bill over quote</span><span class="v" data-num="18" data-prefix="+" data-suffix="%">+18%</span><span class="bar"><i style="--p:18%"></i></span></div>
+          <span class="stamp" data-stamp>41% MISSED</span>
+          <div class="score"><span>Keewano score · 17 past calls</span><b data-num="64">64</b></div>
+        </article>
+      </div>
+      <p class="fine">Bars run from 0 to 100%. Both plumbers are fictional, with seeded history; the ranking query runs live on Keewano. It also checked the home’s record: 4 earlier plumbing issues at Maple House in 6 months, so Handy asked for a replacement quote too.</p>
+    </div>
+  </section>
+
+  <section class="band pad" aria-labelledby="rules-h" style="border-top:1px solid var(--line)">
+    <div class="wrap">
+      <div class="sec-hd">
+        <p class="eyebrow">Trust</p>
+        <h2 id="rules-h">Rules it never breaks</h2>
+        <p>An assistant that calls businesses for you has to be trustworthy on both ends of the line.</p>
+      </div>
+      <ul class="rules" data-reveal>
+        <li><span class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a4 4 0 0 1 4 4v4a4 4 0 0 1-8 0V7a4 4 0 0 1 4-4zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><b>It says it’s an AI</b><span>In the first sentence of every call.</span></li>
+        <li><span class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><b>Nothing booked without your yes</b><span>Price calls never commit. Booking needs your approval of that exact quote.</span></li>
+        <li><span class="ico"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><b>Your address waits</b><span>Pros hear the area on a price call and the address only when booking.</span></li>
+        <li><span class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M9 12h6M12 9v6"/><circle cx="12" cy="12" r="9"/></svg></span><b>Unknown stays unknown</b><span>Every price and time must match the pro’s own words. Missing ones show as missing.</span></li>
+        <li><span class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg></span><b>Emergencies stop the flow</b><span>Gas, fire, sparks or flooding: Handy tells you to get safe and calls no one.</span></li>
+        <li><span class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span><b>Reliability earns the call</b><span>Missed calls and surprise bills cost a pro their place in the ranking.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band pad" aria-labelledby="shots-h" style="border-top:1px solid var(--line)">
+    <div class="wrap">
+      <div class="sec-hd">
+        <p class="eyebrow">The real screens</p>
+        <h2 id="shots-h">Captured from that run</h2>
+        <p>Every “Live” label in the app means the content came from a real call.</p>
+      </div>
+      <div class="fan" data-fan>
+        <figure class="shot a"><img src="img/keewano.jpg" width="790" height="1080" alt="Chat bubble: Keewano picked who to call. Bay Area Rooter answers 92% of calls, on time 100%, final bill plus 2%. Not calling Mission Pipe Pros: answers 59%, on time 71%, final bill plus 18%. Note: 4 earlier plumber issues at Main home, so also asking for a replacement quote."><figcaption><b>Who to call, and why</b>Keewano’s picks before the phone rings.</figcaption></figure>
+        <figure class="shot b"><img src="img/price.jpg" width="790" height="1080" alt="Price card for Bay Area Rooter: $180 to $250, $89 visit fee waived if hired, 4.8 stars, can come Tuesday October 13, 9 to 11 am, 90-day guarantee, marked You approved this one; then the message Yes, approve and book Bay Area Rooter for $180 to $250."><figcaption><b>The price, from the call</b>Checked against the plumber’s words, then approved.</figcaption></figure>
+        <figure class="shot c"><img src="img/booked.jpg" width="790" height="1080" alt="Booking card: I called Bay Area Rooter and they confirmed. Tuesday October 13, 9 to 11 am. $180 to $250, 90-day workmanship warranty. Add to my calendar. Live, booked on a real call."><figcaption><b>Booked on a second call</b>Straight to your calendar.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="band pad" aria-labelledby="stack-h" style="border-top:1px solid var(--line)">
+    <div class="wrap">
+      <div class="sec-hd">
+        <p class="eyebrow">Built in one day at SpeedHacks</p>
+        <h2 id="stack-h">On real services, not mock-ups</h2>
+      </div>
+      <div class="stack" data-reveal>
+        <div class="tool"><b>Claude</b><span>Reads the photo and the description, then reads each call for the price, fees and times.</span><small>Opus 5.5 · Sonnet 5.5</small></div>
+        <div class="tool"><b>Keewano</b><span>Decides who gets the call and checks the home’s repair history.</span><small>Live SQL at decision time</small></div>
+        <div class="tool"><b>Dial</b><span>Places the quote and booking calls and keeps the transcripts.</span><small>Real calls, one at a time</small></div>
+        <div class="tool"><b>Sparta</b><span>Tested the deposit refund for when a pro cancels: exactly once, even after an error.</span><small>6 of 6 runs pass</small></div>
+        <div class="tool"><b>Alike</b><span>Shared memory for our four engineers’ coding agents.</span><small>Team tooling</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="outro pad" aria-labelledby="outro-h" data-outro>
+    <div class="rings" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="wrap">
+      <h2 id="outro-h">Stop chasing plumbers. <span>Send the photo.</span></h2>
+      <p>Built at SpeedHacks (a16z speedrun × SF Tech Week), October 11, 2026, by @alvinwang922, @rwberndt, @hjun-escape and @FrancescoRosciano. Providers in the demo are fictional personas on our own phone numbers, with seeded history. No real business was called.</p>
+      <a class="btn primary" href="https://github.com/alvinwang922/handy">Read the code on GitHub</a>
+    </div>
+  </section>
+</main>
+<footer class="pad"><div class="wrap"><span>Handy · SpeedHacks 2026</span><span class="mono">Live run · Oct 11, 2026 · 6:01–6:08 pm</span></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/SplitText.min.js" integrity="sha384-xb96EMJeax+NLXMC88ZBa1xAeAW+kn+horHh/zFlbMLG2UPWhMJJSlv7fi57hS+Q" crossorigin="anonymous"></script>
+<script>
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced || !window.gsap || !window.ScrollTrigger || !window.SplitText) return; // every section is complete without motion
+  gsap.registerPlugin(ScrollTrigger, SplitText);
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const call = { who: null };            // who is speaking on the hero call: 'ai' | 'pro' | null
+
+  /* ---------- Small waveforms: bars driven by who is speaking (paused offscreen) ---------- */
+  function waveform(canvas, getSpeaker, opts = {}) {
+    const ctx = canvas.getContext('2d'); let w = 0, h = 0, on = true;
+    const n = opts.bars || 56, amp = new Float32Array(n).fill(.08), seed = Array.from({ length: n }, () => Math.random() * 6.28);
+    const size = () => { const d = Math.min(2, devicePixelRatio || 1); w = canvas.clientWidth; h = canvas.clientHeight; canvas.width = w * d; canvas.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0); };
+    new ResizeObserver(size).observe(canvas); size();
+    new IntersectionObserver(([e]) => { const was = on; on = e.isIntersecting; if (on && !was) requestAnimationFrame(frame); }).observe(canvas);
+    function frame(t) {
+      if (!on) return;
+      const who = getSpeaker(), col = who === 'pro' ? opts.pro : who === 'ai' ? opts.ai : opts.idle;
+      ctx.clearRect(0, 0, w, h); ctx.fillStyle = col;
+      const gap = 3, bw = Math.max(2, (w - gap * (n - 1)) / n);
+      for (let i = 0; i < n; i++) {
+        const talk = who ? .22 + .78 * Math.abs(Math.sin(t / 170 + seed[i]) * Math.sin(t / 410 + i * .35)) : .05;
+        amp[i] += (talk - amp[i]) * .2;
+        const bh = Math.max(3, amp[i] * h);
+        ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(i * (bw + gap), (h - bh) / 2, bw, bh, bw / 2); else ctx.rect(i * (bw + gap), (h - bh) / 2, bw, bh); ctx.fill();
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- Hero voice field: sound ribbons that swell with the call and bend toward the pointer ---------- */
+  (function voiceField() {
+    const canvas = $('[data-field]'), hero = $('.hero'), ctx = canvas.getContext('2d');
+    let w = 0, h = 0, on = true, level = .2;
+    const p = { x: .72, y: .5, tx: .72, ty: .5, active: false };
+    const N = window.innerWidth < 700 ? 7 : 11;
+    const ribbons = Array.from({ length: N }, (_, i) => ({ phase: Math.random() * 6.28, speed: .5 + Math.random() * .6, off: (i - (N - 1) / 2) / N, amber: i % 4 === 1 }));
+    const size = () => { const d = Math.min(1.5, devicePixelRatio || 1); w = canvas.clientWidth; h = canvas.clientHeight; canvas.width = w * d; canvas.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0); };
+    new ResizeObserver(size).observe(canvas); size();
+    new IntersectionObserver(([e]) => { const was = on; on = e.isIntersecting; if (on && !was) requestAnimationFrame(frame); }).observe(hero);
+    hero.addEventListener('pointermove', e => { const r = canvas.getBoundingClientRect(); p.tx = (e.clientX - r.left) / r.width; p.ty = (e.clientY - r.top) / r.height; p.active = true; });
+    hero.addEventListener('pointerleave', () => { p.active = false; });
+    function frame(t) {
+      if (!on) return;
+      level += ((call.who ? 1 : .22) - level) * .035;
+      if (!p.active) { p.tx = .7 + .14 * Math.sin(t / 3100); p.ty = .52 + .18 * Math.cos(t / 2600); }
+      p.x += (p.tx - p.x) * .06; p.y += (p.ty - p.y) * .06;
+      ctx.clearRect(0, 0, w, h);
+      ctx.lineWidth = 1.4;
+      for (const r of ribbons) {
+        ctx.beginPath();
+        for (let x = 0; x <= w + 8; x += 8) {
+          const u = x / w, env = Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, u))), 1.4);
+          let y = h * (.56 + r.off * .62)
+            + Math.sin(u * 8 + t / 1000 * r.speed * 2.2 + r.phase) * h * .07 * level * env
+            + Math.sin(u * 21 - t / 650 + r.phase * 2) * h * .022 * level * env;
+          const dx = u - p.x, g = Math.exp(-(dx * dx) / .018);
+          y += (p.y * h - y) * g * .28;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        const loud = call.who === (r.amber ? 'pro' : 'ai');
+        ctx.strokeStyle = r.amber ? `rgba(242,184,75,${loud ? .55 : .22})` : `rgba(244,240,230,${loud ? .32 : .13})`;
+        ctx.stroke();
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  })();
+
+  /* ---------- Hero call: a typed replay on a loop, or read aloud on request ---------- */
+  const SCRIPT = [
+    { who: 'ai', name: 'Handy · AI assistant', text: 'Hi, this is an AI assistant calling on behalf of the homeowner.', t: 4 },
+    { who: 'ai', name: 'Handy · AI assistant', text: 'A bathroom-sink drain leaks whenever the faucet runs. What would a repair cost?', t: 30 },
+    { who: 'pro', name: 'Bay Area Rooter', text: 'For a leak like that, about $180 to $250 flat for parts and labor.', t: 70, fact: ['$180–$250', ''] },
+    { who: 'pro', name: 'Bay Area Rooter', text: 'There’s an $89 diagnostic fee, waived if they approve the repair while we’re there.', t: 104, fact: ['$89 visit fee waived', 'soft'] },
+    { who: 'pro', name: 'Bay Area Rooter', text: 'Earliest openings: Tuesday, October 13, 9 to 11 AM, or Wednesday, October 14, 1 to 3 PM.', t: 141, fact: ['Tue Oct 13 · 9–11 am', 'soft'] },
+    { who: 'ai', name: 'Handy · AI assistant', text: 'Thank you. We’ll call back to confirm.', t: 172 }
+  ];
+  const timeEl = $('[data-cc-time]'), stateEl = $('[data-cc-state]'), chipEl = $('[data-cc-chip]'), spk = $('[data-cc-speaker]'), txt = $('[data-cc-text]'), out = $('[data-cc-facts]');
+  waveform($('[data-wave]'), () => call.who, { ai: '#F4F0E6', pro: '#F2B84B', idle: 'rgba(244,240,230,.35)' });
+  let clock = 0, clockTarget = 0, runId = 0, listening = false;
+  gsap.ticker.add(() => { clock += (clockTarget - clock) * .06; timeEl.textContent = fmt(clock); });
+  const alive = id => id === runId;
+
+  // Speech: two of the browser's own voices; hidden where the Web Speech API isn't available.
+  const synth = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined' ? window.speechSynthesis : null;
+  let voices = [];
+  const loadVoices = () => { try { voices = synth.getVoices().filter(v => /^en([-_]|$)/i.test(v.lang)); } catch { voices = []; } };
+  const voiceFor = who => {
+    const pick = (re, not) => voices.find(v => re.test(v.name) && v !== not);
+    const ai = pick(/Samantha|Ava|Allison|Aria|Jenny|Zira|Google US English|Female/i) || voices[0] || null;
+    if (who === 'ai') return ai;
+    return pick(/Daniel|Alex|Fred|Aaron|Rishi|Tom|Guy|Davis|Google UK English Male|Male/i, ai) || voices.find(v => v !== ai) || ai;
+  };
+  const listenWrap = $('[data-listen-wrap]'), listenBtn = $('[data-listen]'), listenLbl = $('[data-listen-label]');
+  if (synth) { loadVoices(); synth.addEventListener?.('voiceschanged', loadVoices); listenWrap.hidden = false; }
+
+  const lightUpTo = (spans, n) => spans.forEach((s, i) => { s.style.opacity = i < n ? 1 : .18; });
+  async function typeWords(spans, id) {
+    for (let i = 0; i < spans.length; i++) { if (!alive(id)) return; spans[i].style.opacity = 1; await sleep(95 + Math.random() * 70); }
+  }
+  function speakWords(line, spans, id) {
+    return new Promise(resolve => {
+      const u = new SpeechSynthesisUtterance(line.text);
+      const v = voiceFor(line.who); if (v) u.voice = v;
+      u.rate = 1.02; u.pitch = line.who === 'pro' ? .82 : 1.08; u.lang = 'en-US';
+      let done = false; const finish = () => { if (done) return; done = true; lightUpTo(spans, spans.length); call.who = null; resolve(); };
+      const starts = []; let acc = 0; for (const s of spans) { starts.push(acc); acc += s.textContent.length + 1; }
+      u.onstart = () => { if (alive(id)) call.who = line.who; };
+      u.onboundary = e => { if (e.name && e.name !== 'word') return; lightUpTo(spans, starts.filter(s => s <= e.charIndex).length); };
+      u.onend = finish; u.onerror = finish;
+      setTimeout(finish, line.text.length * 95 + 4000); // some browsers never send end events
+      synth.speak(u);
+    });
+  }
+  async function present(line, id, speak) {
+    if (!alive(id)) return;
+    spk.textContent = line.name;
+    stateEl.textContent = line.who === 'ai' ? 'AI assistant speaking' : 'Plumber speaking';
+    chipEl.classList.toggle('ai', line.who === 'ai');
+    txt.innerHTML = line.text.split(' ').map(w => `<span class="w" style="opacity:.18">${esc(w)}</span>`).join(' ');
+    const spans = $$('.w', txt);
+    if (speak) await speakWords(line, spans, id);
+    else { call.who = line.who; await typeWords(spans, id); call.who = null; }
+    if (!alive(id)) return;
+    if (line.fact) {
+      const f = document.createElement('span'); f.className = `fact ${line.fact[1]}`; f.textContent = line.fact[0];
+      out.appendChild(f); gsap.fromTo(f, { scale: .4, y: 10, rotate: -6 }, { scale: 1, y: 0, rotate: 0, duration: .7, ease: 'back.out(2.2)' });
+    }
+    await sleep(speak ? 250 : 650);
+  }
+  async function play(id, speak) {
+    out.innerHTML = ''; clock = 0; clockTarget = 0; call.who = null;
+    stateEl.textContent = 'Ringing'; chipEl.classList.add('ai'); spk.textContent = 'Calling'; txt.textContent = 'Dialing Bay Area Rooter…';
+    await sleep(speak ? 900 : 1600);
+    for (const line of SCRIPT) { if (!alive(id)) return; clockTarget = line.t; await present(line, id, speak); }
+    if (!alive(id)) return;
+    clockTarget = 180; stateEl.textContent = 'Got a price'; chipEl.classList.remove('ai');
+    await sleep(3200);
+  }
+  (async function loop() {
+    for (;;) {
+      if (listening) { await sleep(300); continue; }
+      const id = ++runId; await play(id, false);
+    }
+  })();
+  const stopListening = () => { listening = false; runId++; synth?.cancel(); call.who = null; listenBtn.setAttribute('aria-pressed', 'false'); listenLbl.textContent = 'Listen to the call'; };
+  listenBtn?.addEventListener('click', async () => {
+    if (listening) { stopListening(); return; }
+    listening = true; synth.cancel(); const id = ++runId;
+    listenBtn.setAttribute('aria-pressed', 'true'); listenLbl.textContent = 'Stop';
+    await play(id, true);
+    if (alive(id)) stopListening();
+  });
+
+  /* ---------- Load intro: headline words rise, facts count up ---------- */
+  const countTo = (el, to, { dur = 1.4, prefix = '', suffix = '', time = false } = {}) => {
+    const o = { v: 0 };
+    return gsap.to(o, { v: to, duration: dur, ease: 'power2.out', onUpdate: () => { el.textContent = prefix + (time ? fmt(o.v) : Math.round(o.v)) + suffix; } });
+  };
+  document.fonts.ready.then(() => {
+    const split = SplitText.create('.hero h1 .line', { type: 'words', mask: 'words' });
+    gsap.from(split.words, { yPercent: 105, duration: 1, ease: 'expo.out', stagger: .06 });
+    gsap.from('.hero .lead, .hero .ctas, .hero .facts', { y: 24, autoAlpha: .2, duration: .9, ease: 'power3.out', stagger: .1, delay: .35 });
+    gsap.from('.callcard', { y: 40, autoAlpha: .2, duration: 1.1, ease: 'expo.out', delay: .2 });
+    const outro = SplitText.create('.outro h2', { type: 'words', mask: 'words' });
+    gsap.from(outro.words, { yPercent: 105, duration: .9, ease: 'expo.out', stagger: .05, immediateRender: false, scrollTrigger: { trigger: '.outro', start: 'top 60%' } });
+    ScrollTrigger.refresh();
+  });
+  $$('.facts [data-count]').forEach(el => { const v = el.dataset.count, time = v.includes(':'); countTo(el, time ? 432 : Number(v), { time, dur: 1.6 }).delay(.6); });
+
+  /* ---------- Pointer craft (precise pointers only): magnetic buttons, call card tilt and glare ---------- */
+  if (finePointer) {
+    $$('.btn, .nav .pill, .listen').forEach(b => {
+      const x = gsap.quickTo(b, 'x', { duration: .4, ease: 'power3' }), y = gsap.quickTo(b, 'y', { duration: .4, ease: 'power3' });
+      b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); x((e.clientX - r.left - r.width / 2) * .3); y((e.clientY - r.top - r.height / 2) * .4); });
+      b.addEventListener('pointerleave', () => { x(0); y(0); });
+    });
+    const card = $('.callcard'); gsap.set(card, { transformPerspective: 900 });
+    const rx = gsap.quickTo(card, 'rotationX', { duration: .6, ease: 'power3' }), ry = gsap.quickTo(card, 'rotationY', { duration: .6, ease: 'power3' });
+    $('.hero').addEventListener('pointermove', e => {
+      const r = card.getBoundingClientRect(), px = (e.clientX - (r.left + r.width / 2)) / r.width, py = (e.clientY - (r.top + r.height / 2)) / r.height;
+      ry(gsap.utils.clamp(-8, 8, px * 10)); rx(gsap.utils.clamp(-6, 6, -py * 8));
+      card.style.setProperty('--gx', `${((e.clientX - r.left) / r.width) * 100}%`); card.style.setProperty('--gy', `${((e.clientY - r.top) / r.height) * 100}%`);
+    });
+    $('.hero').addEventListener('pointerleave', () => { rx(0); ry(0); });
+  }
+
+  /* ---------- Ticker: speeds up, reverses and skews with scroll velocity ---------- */
+  $('.ticker').classList.add('js');
+  const tick = gsap.to('.ticker .track', { xPercent: -50, ease: 'none', duration: 38, repeat: -1 });
+  tick.totalTime(38 * 500); // start deep in the loop so reversing never reaches the start
+  const skew = gsap.quickTo('.ticker .track', 'skewX', { duration: .5, ease: 'power3' });
+  ScrollTrigger.create({ start: 0, end: 'max', onUpdate: self => {
+    const v = self.getVelocity(), dir = self.direction;
+    gsap.to(tick, { timeScale: dir * (1 + Math.min(7, Math.abs(v) / 350)), duration: .2, overwrite: true, onComplete: () => gsap.to(tick, { timeScale: dir, duration: 1.4 }) });
+    skew(gsap.utils.clamp(-9, 9, -v / 260));
+  } });
+  ScrollTrigger.addEventListener('scrollEnd', () => skew(0));
+
+  /* ---------- Section labels decode like a call log ---------- */
+  const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  const scramble = el => {
+    const final = el.textContent, t0 = performance.now(), dur = 650;
+    el.setAttribute('aria-label', final);
+    const step = now => {
+      const k = Math.min(1, (now - t0) / dur), n = Math.floor(k * final.length);
+      el.textContent = final.slice(0, n) + [...final.slice(n)].map(c => /[\s·,]/.test(c) ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0]).join('');
+      if (k < 1) requestAnimationFrame(step); else el.textContent = final;
+    };
+    requestAnimationFrame(step);
+  };
+  $$('.band .eyebrow, .kinetic .eyebrow').forEach(el => ScrollTrigger.create({ trigger: el, start: 'top 88%', once: true, onEnter: () => scramble(el) }));
+
+  /* ---------- Reveals (transform only, so nothing is hidden waiting for scroll) ---------- */
+  $$('.sec-hd').forEach(hd => gsap.from(hd.children, { y: 34, duration: .9, ease: 'power3.out', stagger: .08, scrollTrigger: { trigger: hd, start: 'top 85%' } }));
+  $$('[data-reveal]').forEach(g => gsap.from(g.children, { y: 40, rotate: 1.5, duration: .8, ease: 'power3.out', stagger: .07, scrollTrigger: { trigger: g, start: 'top 85%' } }));
+
+  /* ---------- Layout-specific choreography ---------- */
+  const mm = gsap.matchMedia();
+  let miniWho = null;
+  waveform($('[data-miniwave]'), () => miniWho, { bars: 28, ai: css('--green'), pro: css('--amber'), idle: css('--line') });
+
+  mm.add('(min-width: 981px)', () => {
+    // Story: sticky thread; each step adds its message; the quote call's timer scrubs with scroll.
+    const steps = $('[data-steps]'), items = $$('[data-at]'), thread = $('[data-thread]'), body = $('.ph-body');
+    const scrubT = $('[data-scrub-time]'), scrubS = $('[data-scrub-state]');
+    steps.classList.add('js'); thread.classList.add('top');
+    let current = 1;
+    items.forEach(el => { el.hidden = Number(el.dataset.at) > 1; });
+    const show = n => {
+      if (n === current) return; current = n;
+      $$('.step').forEach(s => s.classList.toggle('on', Number(s.dataset.step) === n));
+      items.forEach(el => {
+        const vis = Number(el.dataset.at) <= n;
+        if (vis && el.hidden) { el.hidden = false; gsap.fromTo(el, { y: 26, scale: .96, autoAlpha: .3 }, { y: 0, scale: 1, autoAlpha: 1, duration: .55, ease: 'back.out(1.6)' }); }
+        else if (!vis) el.hidden = true;
+      });
+      if (n === 3) $$('.mini .bar i').forEach((b, i) => gsap.fromTo(b, { scaleX: 0 }, { scaleX: 1, duration: 1, ease: 'power3.out', delay: .25 + i * .15 }));
+      gsap.to(thread, { y: Math.min(0, body.clientHeight - thread.offsetHeight), duration: .6, ease: 'power3.out' });
+    };
+    $$('.step').forEach(step => ScrollTrigger.create({ trigger: step, start: 'top 60%', end: 'bottom 60%', onToggle: self => { if (self.isActive) show(Number(step.dataset.step)); } }));
+    gsap.fromTo('[data-rail]', { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: steps, start: 'top 60%', end: 'bottom 60%', scrub: .4 } });
+    ScrollTrigger.create({ trigger: '[data-step="4"]', start: 'top 60%', end: 'bottom 60%', scrub: true,
+      onUpdate: self => { const sec = Math.round(self.progress * 180); scrubT.textContent = fmt(sec); scrubS.textContent = sec < 12 ? 'Ringing' : sec < 180 ? 'Talking' : 'Got a price'; miniWho = sec >= 12 && sec < 180 ? (sec % 40 < 20 ? 'ai' : 'pro') : null; },
+      onLeave: () => { scrubT.textContent = '3:00'; scrubS.textContent = 'Got a price'; miniWho = null; } });
+
+    // Kinetic: pin the scene; 108 gets struck through while the second counter scrubs down to 0
+    // and the page floods green.
+    const k = $('[data-kinetic]'), knum = $('[data-knum]'), o = { v: 108 };
+    const ktl = gsap.timeline({ scrollTrigger: { trigger: k, start: 'top top', end: '+=140%', pin: true, scrub: .5,
+      onUpdate: self => k.classList.toggle('dark', self.progress > .5) } });
+    ktl.fromTo('[data-kstrike]', { scaleX: 0 }, { scaleX: 1, duration: .3, ease: 'power2.inOut' }, .1)
+       .fromTo('[data-kbg]', { opacity: 0 }, { opacity: 1, duration: .35, ease: 'none' }, .3)
+       .fromTo(o, { v: 108 }, { v: 0, duration: .45, ease: 'power2.in', onUpdate: () => { knum.textContent = Math.round(o.v); } }, .35)
+       .fromTo('.k-to .k-num', { scale: .86, transformOrigin: 'left bottom' }, { scale: 1, duration: .45, ease: 'power2.out' }, .35);
+
+    // Real screens: the fan spreads as you scroll; cards tilt toward the pointer.
+    $('[data-fan]').classList.add('js');
+    const tl = gsap.timeline({ scrollTrigger: { trigger: '[data-fan]', start: 'top 85%', end: 'top 25%', scrub: .6 } });
+    tl.fromTo('.shot.a', { xPercent: -40, rotate: -9, y: 40 }, { xPercent: -108, rotate: -3, y: 0 }, 0)
+      .fromTo('.shot.c', { xPercent: 40, rotate: 9, y: 40 }, { xPercent: 108, rotate: 3, y: 0 }, 0)
+      .fromTo('.shot.b', { y: 80, scale: .94 }, { y: 24, scale: 1 }, 0);
+    if (finePointer) $$('.shot').forEach(card => {
+      const img = card.querySelector('img');
+      const rx = gsap.quickTo(img, 'rotationX', { duration: .5, ease: 'power3' }), ry = gsap.quickTo(img, 'rotationY', { duration: .5, ease: 'power3' });
+      card.addEventListener('pointermove', e => { const r = card.getBoundingClientRect(); ry(((e.clientX - r.left) / r.width - .5) * 14); rx(-((e.clientY - r.top) / r.height - .5) * 12); });
+      card.addEventListener('pointerleave', () => { rx(0); ry(0); });
+    });
+
+    return () => {
+      steps.classList.remove('js'); thread.classList.remove('top'); gsap.set(thread, { clearProps: 'transform' });
+      items.forEach(el => { el.hidden = false; gsap.set(el, { clearProps: 'all' }); });
+      $$('.step').forEach(s => s.classList.add('on'));
+      k.classList.remove('dark'); knum.textContent = '0';
+      $('[data-fan]').classList.remove('js');
+    };
+  });
+
+  mm.add('(max-width: 980px)', () => {
+    // Phones and tablets: no pinning. The strike draws and the counter runs once, in place.
+    const knum = $('[data-knum]'), o = { v: 108 };
+    ScrollTrigger.create({ trigger: '[data-kinetic]', start: 'top 70%', once: true, onEnter: () => {
+      gsap.fromTo('[data-kstrike]', { scaleX: 0 }, { scaleX: 1, duration: .8, ease: 'power2.inOut' });
+      gsap.fromTo(o, { v: 108 }, { v: 0, duration: 1.8, ease: 'power2.in', delay: .5, onUpdate: () => { knum.textContent = Math.round(o.v); } });
+    } });
+  });
+
+  /* ---------- Race: lanes fill and clocks run when the section arrives ---------- */
+  ScrollTrigger.create({ trigger: '#clock .race', start: 'top 75%', once: true, onEnter: () => {
+    $$('#clock .lane').forEach((lane, i) => {
+      const fill = $('[data-fill]', lane), clk = $('[data-clock]', lane), dur = i === 0 ? 2.2 : 5.2, ease = i === 0 ? 'power2.out' : 'none';
+      gsap.fromTo(fill, { clipPath: 'inset(0 100% 0 0 round 14px)' }, { clipPath: 'inset(0 0% 0 0 round 14px)', duration: dur, ease });
+      const small = clk.querySelector('small').outerHTML, o = { v: 0 };
+      gsap.to(o, { v: clk.dataset.sec ? 432 : 108, duration: dur, ease, onUpdate: () => { clk.innerHTML = (clk.dataset.sec ? fmt(o.v) : Math.round(o.v)) + small; } });
+    });
+  } });
+
+  /* ---------- Duel: bars grow, scores count, the skipped plumber's phone rings out ---------- */
+  ScrollTrigger.create({ trigger: '#rank .duel', start: 'top 72%', once: true, onEnter: () => {
+    $$('#rank .metric .bar i').forEach((b, i) => gsap.fromTo(b, { scaleX: 0 }, { scaleX: 1, duration: 1.2, ease: 'power3.out', delay: (i % 3) * .12 }));
+    $$('#rank [data-num]').forEach(el => countTo(el, Number(el.dataset.num), { prefix: el.dataset.prefix || '', suffix: el.dataset.suffix || '', dur: 1.3 }));
+    gsap.fromTo('[data-ringer]', { rotate: -14 }, { rotate: 14, duration: .08, repeat: 13, yoyo: true, ease: 'sine.inOut', delay: .3, onComplete: () => gsap.set('[data-ringer]', { rotate: 0 }) });
+    gsap.fromTo('[data-stamp]', { scale: 2.4, rotate: -20, autoAlpha: .2 }, { scale: 1, rotate: -4, autoAlpha: 1, duration: .5, ease: 'back.out(3)', delay: 1.3, stagger: .25 });
+  } });
+
+  /* ---------- Outro: opens as a growing circle ---------- */
+  gsap.fromTo('[data-outro]', { clipPath: 'circle(14% at 50% 75%)' }, { clipPath: 'circle(150% at 50% 75%)', ease: 'none',
+    scrollTrigger: { trigger: '[data-outro]', start: 'top bottom', end: 'top 30%', scrub: true } });
+})();
+</script>
